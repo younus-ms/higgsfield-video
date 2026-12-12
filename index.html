@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src *; object-src 'none'; base-uri 'none'" />
+<title>إعلان | I3lan Studio</title>
+<link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">إعلان</div>
+    <div class="brand-txt">
+      <strong data-i18n="appName">إعلان ستوديو</strong>
+      <small data-i18n="tagline">استوديو إعلانات عربي: صورة منتج تتحول فيديو جاهز للنشر</small>
+    </div>
+  </div>
+  <div class="top-actions">
+    <button id="langBtn" class="btn ghost" title="Language">EN</button>
+    <div class="chip" id="creditsChip"><span data-i18n="credits">الرصيد</span>: <b id="creditsValue">0</b></div>
+    <button id="settingsBtn" class="btn ghost" data-i18n="settings">الإعدادات</button>
+  </div>
+</header>
+
+<main class="layout">
+  <!-- ============ LEFT: STUDIO ============ -->
+  <section class="panel studio">
+    <ol class="steps">
+      <li class="step">
+        <h3><span class="num">1</span> <span data-i18n="s1">صورة المنتج</span></h3>
+        <div id="dropZone" class="dropzone" tabindex="0">
+          <img id="imgPreview" alt="" hidden />
+          <div id="dropHint">
+            <p data-i18n="dropHint">اسحب صورة المنتج هنا أو اضغط للاختيار</p>
+            <small data-i18n="dropSub">PNG أو JPG، يفضل خلفية بسيطة</small>
+          </div>
+          <input id="fileInput" type="file" accept="image/*" hidden />
+        </div>
+      </li>
+
+      <li class="step">
+        <h3><span class="num">2</span> <span data-i18n="s2">القالب</span></h3>
+        <div class="templates" id="templateGrid"></div>
+      </li>
+
+      <li class="step">
+        <h3><span class="num">3</span> <span data-i18n="s3">النص الإعلاني</span>
+          <button id="aiCopyBtn" class="btn tiny" data-i18n="aiCopy">توليد نصوص بالـ AI</button>
+        </h3>
+        <div class="fields">
+          <label><span data-i18n="fBrand">اسم المتجر</span><input id="fBrand" maxlength="24" value="متجر النور" /></label>
+          <label><span data-i18n="fHeadline">العنوان الرئيسي</span><input id="fHeadline" maxlength="34" value="خصم 30% على كل المنتجات" /></label>
+          <label><span data-i18n="fSub">سطر فرعي</span><input id="fSub" maxlength="48" value="عرض محدود لفترة قصيرة" /></label>
+          <label><span data-i18n="fPrice">السعر / العرض</span><input id="fPrice" maxlength="16" value="١٩٩ ج" /></label>
+          <label><span data-i18n="fCta">زر الإجراء</span><input id="fCta" maxlength="22" value="اطلب الآن" /></label>
+        </div>
+        <p class="hint" id="aiCopyStatus" hidden></p>
+      </li>
+
+      <li class="step">
+        <h3><span class="num">4</span> <span data-i18n="s4">الإخراج</span></h3>
+        <div class="row">
+          <label><span data-i18n="format">المقاس</span>
+            <select id="fFormat">
+              <option value="9:16">9:16 — ريلز / تيك توك</option>
+              <option value="1:1">1:1 — فيد</option>
+              <option value="16:9">16:9 — يوتيوب</option>
+            </select>
+          </label>
+          <label><span data-i18n="quality">الجودة</span>
+            <select id="fQuality">
+              <option value="720">720p</option>
+              <option value="1080">1080p</option>
+            </select>
+          </label>
+        </div>
+        <div class="row">
+          <label class="grow"><span data-i18n="duration">المدة</span>
+            <input id="fDuration" type="range" min="6" max="15" step="1" value="8" />
+            <b id="durLabel">8s</b>
+          </label>
+          <label><span data-i18n="music">الموسيقى</span>
+            <select id="fMusic">
+              <option value="upbeat" data-i18n="mUpbeat">حماسية</option>
+              <option value="calm" data-i18n="mCalm">هادئة</option>
+              <option value="oriental" data-i18n="mOriental">شرقية</option>
+              <option value="none" data-i18n="mNone">بدون</option>
+            </select>
+          </label>
+        </div>
+      </li>
+    </ol>
+
+    <div class="generate-bar">
+      <div class="cost"><span data-i18n="cost">تكلفة التوليد</span>: <b id="costValue">0</b> <span data-i18n="creditsShort">كريديت</span></div>
+      <button id="generateBtn" class="btn primary big" data-i18n="generate">توليد الفيديو</button>
+    </div>
+  </section>
+
+  <!-- ============ RIGHT: PREVIEW ============ -->
+  <section class="panel preview">
+    <div class="preview-head">
+      <h3 data-i18n="preview">المعاينة</h3>
+      <span class="badge" id="previewBadge">720p · 8s</span>
+    </div>
+    <div class="stage-wrap">
+      <canvas id="stage" width="720" height="1280"></canvas>
+    </div>
+    <div class="progress" id="progressWrap" hidden><div id="progressBar"></div></div>
+    <div class="preview-actions">
+      <button id="playBtn" class="btn" data-i18n="previewPlay">معاينة متحركة</button>
+      <button id="stopBtn" class="btn ghost" data-i18n="stop" hidden>إيقاف</button>
+      <a id="downloadBtn" class="btn primary" hidden download="i3lan-ad.webm" data-i18n="download">تحميل الفيديو</a>
+      <button id="posterBtn" class="btn" hidden data-i18n="poster">تحميل صورة الغلاف</button>
+      <button id="saveBtn" class="btn" hidden data-i18n="saveProject">حفظ في المكتبة</button>
+    </div>
+    <video id="resultVideo" controls hidden playsinline></video>
+    <p class="hint" id="status" hidden></p>
+  </section>
+</main>
+
+<!-- ============ BOTTOM TABS ============ -->
+<section class="tabs">
+  <nav class="tabnav">
+    <button class="tab active" data-tab="library" data-i18n="tabLibrary">المكتبة</button>
+    <button class="tab" data-tab="logs" data-i18n="tabLogs">السجل</button>
+    <button class="tab" data-tab="credits" data-i18n="tabCredits">الرصيد والباقات</button>
+    <button class="tab" data-tab="help" data-i18n="tabHelp">دليل الاستخدام</button>
+  </nav>
+  <div class="tabbody">
+    <div id="tab-library" class="tabpane active">
+      <div class="panehead">
+        <p data-i18n="libraryHint">كل مشروع محفوظ هنا مع إعداداته، تقدر تعيد توليده بأي تعديل.</p>
+        <button id="clearLibrary" class="btn tiny ghost" data-i18n="clearAll">مسح الكل</button>
+      </div>
+      <div id="libraryGrid" class="library"></div>
+    </div>
+
+    <div id="tab-logs" class="tabpane">
+      <div class="panehead">
+        <p data-i18n="logsHint">سجل تفصيلي لكل خطوة داخل البرنامج. قابل للتصدير.</p>
+        <div class="row">
+          <button id="exportLogsJson" class="btn tiny" data-i18n="exportJson">تصدير JSON</button>
+          <button id="exportLogsCsv" class="btn tiny" data-i18n="exportCsv">تصدير CSV</button>
+          <button id="clearLogs" class="btn tiny ghost" data-i18n="clearAll">مسح الكل</button>
+        </div>
+      </div>
+      <div class="tablewrap"><table id="logTable">
+        <thead><tr><th data-i18n="logTime">الوقت</th><th data-i18n="logLevel">النوع</th><th data-i18n="logAction">الحدث</th><th data-i18n="logDetail">التفاصيل</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+
+    <div id="tab-credits" class="tabpane">
+      <div class="plans" id="planGrid"></div>
+      <div class="ledger">
+        <h4 data-i18n="ledger">حركة الرصيد</h4>
+        <div class="tablewrap"><table id="ledgerTable">
+          <thead><tr><th data-i18n="logTime">الوقت</th><th data-i18n="ledgerReason">السبب</th><th data-i18n="ledgerDelta">التغيير</th><th data-i18n="ledgerBalance">الرصيد بعد</th></tr></thead>
+          <tbody></tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div id="tab-help" class="tabpane">
+      <div class="help">
+        <h4 data-i18n="helpHowTitle">كيف تستخدم البرنامج</h4>
+        <ol>
+          <li data-i18n="help1">ارفع صورة المنتج (يفضل خلفية سادة).</li>
+          <li data-i18n="help2">اختر القالب والمقاس، واكتب النص أو دعه يولّد بالـ AI.</li>
+          <li data-i18n="help3">اضغط توليد الفيديو، وانتظر حتى تنتهي المعاينة الحية.</li>
+          <li data-i18n="help4">حمّل الفيديو (WebM) أو صورة الغلاف، واحفظ المشروع للمكتبة.</li>
+        </ol>
+        <h4 data-i18n="helpLimitsTitle">حدود النسخة التجريبية</h4>
+        <p data-i18n="helpLimits">التوليد هنا محلي داخل المتصفح (محرك القوالب + موسيقى مولّدة صوتياً). ربط موديلات الفيديو الحقيقية (Kling / Seedance / Veo) يتم عبر مزوّد API وتُضاف في نسخة الإنتاج. النص العربي يُرسم بخط حقيقي مع تشكيل صحيح، وليس داخل الموديل.</p>
+        <h4 data-i18n="helpPrivacyTitle">الخصوصية والأمان</h4>
+        <p data-i18n="helpPrivacy">الصور والنصوص لا تُرسل لأي سيرفر. مفتاح الـ API (لو أضفته) يُحفظ في جلسة المتصفح فقط، ويُستخدم مع العنوان الذي تحدده أنت.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SETTINGS DIALOG ============ -->
+<dialog id="settingsDlg">
+  <form method="dialog" class="dlg">
+    <h3 data-i18n="settings">الإعدادات</h3>
+    <label><span data-i18n="setLang">اللغة الافتراضية</span>
+      <select id="setLang"><option value="ar">العربية</option><option value="en">English</option></select>
+    </label>
+    <label><span data-i18n="setEndpoint">عنوان API متوافق مع OpenAI (اختياري)</span>
+      <input id="setEndpoint" placeholder="https://api.example.com/v1" />
+    </label>
+    <label><span data-i18n="setModel">اسم الموديل</span><input id="setModel" placeholder="gpt-4o-mini" /></label>
+    <label><span data-i18n="setKey">مفتاح API (يُحفظ للجلسة فقط)</span><input id="setKey" type="password" autocomplete="off" /></label>
+    <p class="hint" data-i18n="setHint">لو لم تضف مفتاحاً، يعمل مولّد النصوص من بنك نصوص جاهز داخل البرنامج.</p>
+    <div class="dlg-actions">
+      <button class="btn primary" value="save" id="saveSettings" data-i18n="save">حفظ</button>
+      <button class="btn ghost" value="cancel" data-i18n="cancel">إلغاء</button>
+    </div>
+  </form>
+</dialog>
+
+<footer class="foot">
+  <span data-i18n="footNote">إعلان ستوديو — نموذج أولي (Prototype) بُني لصالح Mohamed Salem</span>
+  <span>v0.9.0</span>
+</footer>
+
+<script src="js/i18n.js"></script>
+<script src="js/db.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
