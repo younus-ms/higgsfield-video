@@ -48,7 +48,7 @@ python3 -m http.server 8080
 
 ### الملفات الجاهزة على Drive
 
-https://drive.google.com/drive/folders/1gRehmpX_06CtMvEQs2xl3zV4uzqhPza3
+Packaged builds and binaries are available from the project owner.
 
 - `i3lan-studio-prototype.zip` نسخة النموذج
 
@@ -98,6 +98,6 @@ Not tested:
 
 ### Files on Drive
 
-https://drive.google.com/drive/folders/1gRehmpX_06CtMvEQs2xl3zV4uzqhPza3
+Packaged builds and binaries are available from the project owner.
 
 - `i3lan-studio-prototype.zip`: the prototype build
